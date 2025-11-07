@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        table {
+            margin-top: 15px;
+            border-collapse: Collapse;
+            width: 100%;
+        }
+
+        th,
+        td {
+            padding: 8px;
+            text-align: center;
+            border: 1px solid #aaa;
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <table border="1" id="tableResult">
+        <tr>
+            <th>Livre</th>
+            <th>auteur</th>
+        </tr>
+    </table>
+    <div id="booksByAuthor"></div>
+
+    <div id="oldestBook"></div>
+
+<script>
+    class Book {
+        constructor(titre, author, year) {
+            this.titre = titre;
+            this.author = author;
+            this.year = year;
+        }
+    }
+
+    class Library {
+        constructor() {
+            this.books = [];
+        }
+
+        addBook(book) {
+            this.books.push(book);
+        }
+
+        findBooksByAuthor(author) {
+            return this.books.filter(book => book.author.toLowerCase() === author.toLowerCase());
+        }
+
+        displaySummary() {
+            const table = document.getElementById("tableResult");
+            this.books.forEach(book => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${book.titre}</td>
+                    <td>${book.author}</td>
+                `;
+                table.appendChild(row);
+            });
+        }
+
+        countBooksByAuthor(author) {
+            return this.findBooksByAuthor(author).length;
+        }
+
+        getOldestBook() {
+            if (this.books.length === 0) return null;
+            return this.books.reduce((oldest, current) => current.year < oldest.year ? current : oldest, this.books[0]);
+        }
+
+        removeBook(titre) {
+            const index = this.books.findIndex(book => book.titre.toLowerCase() === titre.toLowerCase());
+            if (index !== -1) {
+                this.books.splice(index, 1);
+                return true;
+            }
+            return false;
+        }
+    }
+
+    const library = new Library();
+
+ 
+    library.addBook(new Book("Le Petit Prince", "Antoine de Saint-Exupéry", 1943));
+    library.addBook(new Book("L'Étranger", "Albert Camus", 1942));
+    library.addBook(new Book("La Peste", "Albert Camus", 1947));
+    library.addBook(new Book("1984", "George Orwell", 1949));
+    library.addBook(new Book("La Ferme des Animaux", "George Orwell", 1945));
+    library.addBook(new Book("Les Misérables", "Victor Hugo", 1862));
+    library.addBook(new Book("Notre-Dame de Paris", "Victor Hugo", 1831));
+    library.addBook(new Book("Le Meilleur des Mondes", "Aldous Huxley", 1932));
+    library.addBook(new Book("Fahrenheit 451", "Ray Bradbury", 1953));
+    library.addBook(new Book("Le Seigneur des Anneaux", "J.R.R. Tolkien", 1954));
+    library.addBook(new Book("Harry Potter à l'école des sorciers", "J.K. Rowling", 1997));
+    library.addBook(new Book("Don Quichotte", "Miguel de Cervantes", 1605));
+
+    library.displaySummary();
+
+  
+    const orwellBooks = library.findBooksByAuthor("George Orwell");
+    const booksByAuthorDiv = document.getElementById("booksByAuthor");
+    booksByAuthorDiv.innerHTML = `<h3>Livres de George Orwell :</h3>`;
+    orwellBooks.forEach(book => {
+        const div = document.createElement("div");
+        div.textContent = `${book.titre} (${book.year})`;
+        booksByAuthorDiv.appendChild(div);
+    });
+
+ 
+    const oldest = library.getOldestBook();
+    document.getElementById("oldestBook").innerHTML = `<h3>Livre le plus ancien : </h3> ${oldest.titre} (${oldest.year}) - ${oldest.author}`;
+
+</script>
+
+</body>
+
+</html>

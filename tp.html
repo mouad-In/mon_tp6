@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion des Étudiants</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1, h2 { color: #333; }
+    .student-card {
+      background: #f2f2f2;
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 5px;
+    }
+    .average {
+      color: #007bff;
+      font-weight: bold;
+    }
+    table {
+      margin-top: 15px;
+      border-collapse: Collapse;
+      width: 100%;
+    }
+    th, td {
+      padding: 8px;
+      text-align: center;
+      border: 1px solid #aaa;
+    }
+  </style>
+</head>
+<body>
+
+  <section id="b1">
+    <h1>Liste des étudiants avec leur moyenne</h1>
+  </section>
+
+  <section id="b2">
+    <h1>Moyenne générale de la classe</h1>
+  </section>
+
+  <section id="b3">
+    <h2>Recherche de l'étudiant "Amine"</h2>
+  </section>
+
+  <section id="b4">
+    <h1>Étudiants avec une moyenne ≥ 12</h1>
+  </section>
+
+    <table border="1" id="tableResult">
+    <tr><th>Nom</th><th>Age</th><th>Moyenne</th></tr>
+  </table>
+
+  <section id="b5">
+    <h1>Étudiants triés par moyenne décroissante</h1>
+  </section>
+
+
+
+  <script>
+    class Student {
+      constructor(nom, age) {
+        this.nom = nom;
+        this.age = age;
+        this.grades = [];
+      }
+
+      addGrade(grade) {
+        this.grades.push(grade);
+      }
+
+      getAverageGrade() {
+        if (this.grades.length === 0) return 0;
+        const somme = this.grades.reduce((sum, g) => sum + g, 0);
+        return (somme / this.grades.length).toFixed(2);
+      }
+    }
+
+
+    const students = [
+      new Student("Amine", 20),
+      new Student("Mohamed", 21),
+      new Student("Nabil", 22),
+      new Student("Ibrahim", 20)
+    ];
+
+
+    students[0].addGrade(20);
+    students[0].addGrade(18);
+    students[1].addGrade(14);
+    students[1].addGrade(19);
+    students[2].addGrade(12);
+    students[2].addGrade(11);
+    students[3].addGrade(18);
+    students[3].addGrade(4);
+
+
+    const list = document.getElementById("b1");
+    students.forEach(s => {
+      const div = document.createElement("div");
+      div.classList.add("student-card");
+      div.innerHTML = `<strong>${s.nom}</strong> (${s.age} ans) → Moyenne : <span class="average">${s.getAverageGrade()}</span>`;
+      list.appendChild(div);
+    });
+
+
+    const totalAverage = (
+      students.reduce((sum, s) => sum + parseFloat(s.getAverageGrade()), 0) / students.length
+    ).toFixed(2);
+    document.getElementById("b2").innerHTML += `<p>Moyenne générale de la classe : <span class="average">${totalAverage}</span></p>`;
+
+
+    const amine = students.find(s => s.nom.toLowerCase() === "amine");
+    document.getElementById("b3").innerHTML += amine
+      ? `<p>Étudiant trouvé : <strong>${amine.nom}</strong> (${amine.age} ans), Moyenne : ${amine.getAverageGrade()}</p>`
+      : `<p>Aucun étudiant nommé "Amine" trouvé.</p>`;
+
+
+    const goodStudents = students.filter(s => s.getAverageGrade() >= 12);
+    const goodDiv = document.getElementById("b4");
+    goodStudents.forEach(s => {
+      const div = document.createElement("div");
+      div.classList.add("student-card");
+      div.innerHTML = `${s.nom} → Moyenne : <span class="average">${s.getAverageGrade()}</span>`;
+      goodDiv.appendChild(div);
+    });
+
+
+    const table = document.getElementById("tableResult");
+    goodStudents.forEach(s => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${s.nom}</td>
+        <td>${s.age}</td>
+        <td>${s.getAverageGrade()}</td>
+      `;
+      table.appendChild(row);
+    });
+
+
+    const sortedStudents = [...students].sort(
+      (a, b) => b.getAverageGrade() - a.getAverageGrade()
+    );
+    const sortedDiv = document.getElementById("b5");
+    sortedStudents.forEach(s => {
+      const div = document.createElement("div");
+      div.classList.add("student-card");
+      div.innerHTML = `${s.nom} → Moyenne : <span class="average">${s.getAverageGrade()}</span>`;
+      sortedDiv.appendChild(div);
+    });
+  </script>
+
+</body>
+</html>
